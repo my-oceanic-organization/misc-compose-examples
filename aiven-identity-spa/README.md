@@ -2,7 +2,7 @@
 
 A React SPA and a Node.js API in one container, protected by [Aiven Identity](https://aiven.io/docs/products/runtime/authentication/aiven-identity). Everyone who can log in can read and add notes. Only admins can delete them.
 
-For the bare minimum, see [aiven-identity-simple](../aiven-identity-simple).
+For the bare minimum demonstration of Aiven Identity, see [aiven-identity-simple](../aiven-identity-simple).
 
 ## How it works
 
