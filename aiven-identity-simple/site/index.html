@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>aiven-identity-simple</title>
+  <link rel="stylesheet" href="mvp.css">
+</head>
+<body>
+<main>
+  <!-- Caddy fills in the {{"{{ }}"}} parts from the request headers before sending the page. -->
+  <h1>Who does the app think you are?</h1>
+
+  <h2>X-Forwarded-User</h2>
+  {{with .Req.Header.Get "X-Forwarded-User"}}
+  <p>👋 <strong>{{. | html}}</strong></p>
+  <p><a href="/oauth2/logout">Log out</a></p>
+  {{else}}
+  <p>Not set. Nobody logged in on the way here.</p>
+  {{end}}
+
+  <h2>X-Aiven-Access-Token</h2>
+  {{with .Req.Header.Get "X-Aiven-Access-Token"}}
+  <button popovertarget="token" aria-label="Show token">👁️</button>
+  <dialog popover id="token"><pre><code style="overflow-wrap: anywhere">{{. | html}}</code></pre></dialog>
+  {{else}}
+  <p>Not set. Aiven only sends it when API scopes are configured.</p>
+  {{end}}
+
+  <h2>Every header the app received</h2>
+  <button popovertarget="headers" aria-label="Show all headers, including secrets">📋</button>
+  <dialog popover id="headers"><pre><code style="overflow-wrap: anywhere">{{range $name, $values := .Req.Header}}{{$name | html}}: {{join ", " $values | html}}
+{{end}}</code></pre></dialog>
+</main>
+</body>
+</html>

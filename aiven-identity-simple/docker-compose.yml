@@ -1,0 +1,7 @@
+services:
+  aiven-identity-simple:
+    build:
+      context: .
+      dockerfile: Containerfile
+    ports:
+      - "8000:8000"

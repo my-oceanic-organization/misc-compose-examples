@@ -1,0 +1,6 @@
+:8000
+
+root * /srv
+header Cache-Control no-store
+templates
+file_server
