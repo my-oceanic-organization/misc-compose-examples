@@ -1,0 +1,13 @@
+services:
+  aiven-identity-spa:
+    build:
+      context: .
+      dockerfile: Containerfile
+    ports:
+      - "3000:3000"
+    environment:
+      # Until both are set, the API refuses every request. See the README for where to find them.
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      # Comma-separated emails that may delete notes.
+      ADMIN_EMAILS: ${ADMIN_EMAILS:-}

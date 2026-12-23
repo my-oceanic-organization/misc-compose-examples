@@ -1,0 +1,21 @@
+{
+  "name": "aiven-identity-spa",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node dev/start.js",
+    "build": "vite build",
+    "start": "node api/server.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "jose": "^6.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "vite": "^8.4.5"
+  }
+}
