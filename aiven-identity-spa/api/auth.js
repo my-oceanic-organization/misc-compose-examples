@@ -19,7 +19,7 @@ const isBadToken = (error) =>
   error instanceof errors.JOSEError && !['ERR_JOSE_GENERIC', 'ERR_JWKS_TIMEOUT', 'ERR_JWKS_INVALID'].includes(error.code);
 
 /** Express middleware: sets req.user from a verified ID token, or refuses the request. */
-export function requireUser({ issuer, clientId, adminEmails = [] }) {
+export function requireUser({ issuer, clientId, allowedEmailDomains = [], adminEmails = [] }) {
   let keys;
 
   return async (req, res, next) => {
@@ -49,10 +49,22 @@ export function requireUser({ issuer, clientId, adminEmails = [] }) {
     }
 
     const email = typeof claims.email === 'string' ? claims.email.toLowerCase() : null;
+    const trustedEmail = claims.email_verified === false ? null : email;
+
+    if (allowedEmailDomains.length > 0) {
+      if (!trustedEmail) {
+        return res.status(403).json({ error: 'The ID token has no verified email, so its domain cannot be checked.' });
+      }
+      // Compare the whole domain: endsWith('example.com') would also accept notexample.com.
+      if (!allowedEmailDomains.includes(trustedEmail.slice(trustedEmail.lastIndexOf('@') + 1))) {
+        return res.status(403).json({ error: `${email} is not in an allowed email domain.` });
+      }
+    }
+
     req.user = {
       id: claims.sub,
       email,
-      isAdmin: email !== null && claims.email_verified !== false && adminEmails.includes(email),
+      isAdmin: trustedEmail !== null && adminEmails.includes(trustedEmail),
     };
     next();
   };

@@ -9,5 +9,7 @@ services:
       # Until both are set, the API refuses every request. See the README for where to find them.
       OIDC_ISSUER: ${OIDC_ISSUER:-}
       OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      # Comma-separated email domains that may use the app. Empty allows everyone who can log in.
+      ALLOWED_EMAIL_DOMAINS: ${ALLOWED_EMAIL_DOMAINS:-}
       # Comma-separated emails that may delete notes.
       ADMIN_EMAILS: ${ADMIN_EMAILS:-}

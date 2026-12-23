@@ -1,13 +1,19 @@
 import { createApp } from './app.js';
 
-const { OIDC_ISSUER, OIDC_CLIENT_ID, ADMIN_EMAILS = '', PORT = '3000' } = process.env;
+const { OIDC_ISSUER, OIDC_CLIENT_ID, ALLOWED_EMAIL_DOMAINS, ADMIN_EMAILS, PORT = '3000' } = process.env;
+
+const parseList = (value = '') =>
+  value
+    .split(',')
+    .map((item) => item.trim().toLowerCase())
+    .filter(Boolean);
 
 const app = createApp({
   issuer: OIDC_ISSUER,
   clientId: OIDC_CLIENT_ID,
-  adminEmails: ADMIN_EMAILS.split(',')
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean),
+  // "@example.com" works too.
+  allowedEmailDomains: parseList(ALLOWED_EMAIL_DOMAINS).map((domain) => domain.replace(/^@/, '')),
+  adminEmails: parseList(ADMIN_EMAILS),
 });
 
 const server = app.listen(Number(PORT), (error) => {

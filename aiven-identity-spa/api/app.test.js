@@ -30,8 +30,8 @@ before(async () => {
 
 after(() => servers.forEach((server) => server.close()));
 
-function token({ email = 'user@example.com', key = trusted, iss = issuer, aud = CLIENT_ID, exp = '5m' } = {}) {
-  return new SignJWT({ email })
+function token({ email = 'user@example.com', claims, key = trusted, iss = issuer, aud = CLIENT_ID, exp = '5m' } = {}) {
+  return new SignJWT({ email, ...claims })
     .setProtectedHeader({ alg: 'EdDSA', kid: 'k1' })
     .setSubject(`id-of-${email}`)
     .setIssuer(iss)
@@ -79,6 +79,20 @@ test('tokens that are not for this app are refused', async () => {
   for (const [name, jwt] of Object.entries(bad)) {
     assert.equal((await call('/me', { jwt })).status, 403, name);
   }
+});
+
+test('only allowed email domains get in, when set', async () => {
+  const base = await listen(createApp({ issuer, clientId: CLIENT_ID, allowedEmailDomains: ['example.com', 'example.org'] }));
+  const status = async (options) => (await call('/me', { base, jwt: await token(options) })).status;
+
+  for (const email of ['user@example.com', 'User@Example.ORG']) {
+    assert.equal(await status({ email }), 200, email);
+  }
+  for (const email of ['a@other.com', 'a@notexample.com', 'a@sub.example.com', 'a@example.com.evil.com', 'example.com@evil.com']) {
+    assert.equal(await status({ email }), 403, email);
+  }
+  assert.equal(await status({ claims: { email: undefined } }), 403, 'no email');
+  assert.equal(await status({ claims: { email_verified: false } }), 403, 'unverified email');
 });
 
 test('without configuration nobody gets in', async () => {

@@ -65,6 +65,7 @@ Run the API's tests with `npm test`.
    | --- | --- |
    | `OIDC_ISSUER` | The redirect URL up to, but not including, `/authorize` |
    | `OIDC_CLIENT_ID` | The `client_id` parameter |
+   | `ALLOWED_EMAIL_DOMAINS` | Optional. Comma-separated email domains that may use the app, such as `example.com`. Subdomains don't count. If empty, everyone who can log in may use it |
    | `ADMIN_EMAILS` | Comma-separated emails that may delete notes |
 
 5. Open the application and log in.
@@ -77,7 +78,7 @@ Notes are kept in memory, so they disappear on every redeploy.
 | --- | --- |
 | Every HTTP port of the application is protected | Put public pages, webhooks and external health checks in another application |
 | Only browsers can log in. The proxy removes the `Authorization` header, so scripts, mobile apps and other services can't use a token | Give them a separate application with its own authentication |
-| Any organization member with sufficient access to the project gets in | Check roles in the API, as `ADMIN_EMAILS` does here |
+| Any organization member with sufficient access to the project gets in | Check the email domain and roles in the API, as `ALLOWED_EMAIL_DOMAINS` and `ADMIN_EMAILS` do here |
 | Removing someone's access isn't instant | They can stay in until their session's token expires. Keep your own block list if that is too slow |
 | `fetch` can't follow the login redirect. It gets a 401 when the session expires | Reload the page, as the **Log in again** button does |
 | The session is a cookie, so other sites can try to send writes (CSRF) | Refuse writes from other origins, as `sameOriginWrites` does here |
